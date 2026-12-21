@@ -1,0 +1,6 @@
+{
+  "name": "receipt",
+  "description": "See everything Claude changed on your computer, in plain English, and undo it.",
+  "version": "0.1.0",
+  "license": "MIT"
+}
