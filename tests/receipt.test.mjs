@@ -88,7 +88,7 @@ function sandbox(name) {
     rows.push({ type: 'user', timestamp: ts, cwd: work, message: { content: [{ type: 'tool_result', tool_use_id: i, is_error: !!err, content: err || 'ok' }] }, toolUseResult: res });
     fs.writeFileSync(log, rows.map((r) => JSON.stringify(r)).join('\n') + '\n{broken "tool_use"\n');
   };
-  const run = (s, ...a) => { const r = spawnSync(process.execPath, [path.join(scripts, s), ...a, '--file', log], { encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home } }); return r.stdout + r.stderr; };
+  const run = (s, ...a) => { const r = spawnSync(process.execPath, [path.join(scripts, s), ...a, '--file', log], { encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, TEMP: path.join(root, "tmp"), TMP: path.join(root, "tmp"), TMPDIR: path.join(root, "tmp") } }); return r.stdout + r.stderr; };
   const edit = (file, a, b) => { const o = fs.readFileSync(file, 'utf8'); fs.writeFileSync(file, o.replace(a, () => b)); call('Edit', { file_path: file, old_string: a, new_string: b }, { filePath: file, oldString: a, newString: b, originalFile: o.replace(/\r\n/g, '\n') }); };
   const write = (file, text) => { const o = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null; fs.writeFileSync(file, text); call('Write', { file_path: file, content: text }, { type: o === null ? 'create' : 'update', filePath: file, content: text, originalFile: o }); };
   return { f, call, run, edit, write, home, done: () => fs.rmSync(root, { recursive: true, force: true }) };
