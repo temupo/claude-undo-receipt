@@ -183,3 +183,8 @@ test('no made-up files', () => {
   assert.deepEqual(brief('[ -d nowhere ] && cd nowhere; echo x > a.txt'), ['write a.txt']);
   assert.deepEqual(brief('cd nowhere && echo x > a.txt'), ['write nowhere/a.txt']);
 });
+
+test('odd input does not crash', () => {
+  for (const c of ['Move-Item -Path -Destination b', 'Copy-Item a.txt -Destination -Force', 'Rename-Item -Path a.txt -NewName', 'Remove-Item -Path']) assert.doesNotThrow(() => fx(c, true), c);
+  for (const [n, i] of [['mcp__x_browser__browser_batch', { actions: 'oops' }], ['Write', { file_path: 5 }], ['Bash', {}]]) assert.doesNotThrow(() => toolEffects(n, i, { cwd, web: {} }), n);
+});

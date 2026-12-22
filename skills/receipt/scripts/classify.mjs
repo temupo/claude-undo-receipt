@@ -265,7 +265,7 @@ const isLocal = (h) => /^(localhost|127\.0\.0\.1|\[::1\]|a local file|.*\.(local
 const ACTS = /^(sends?|posts?|publish(es)?|deploys?|submits?|saves?|uploads?|deletes?|removes?|buys?|orders?|creates?|confirms?|repl(y|ies)|adds?|updates?|accepts?|joins?|follows?|likes?|sets?|enables?|disables?|appl(y|ies)|turns?)\b/i;
 
 function browser(tool, input, state) {
-  const acts = tool === 'browser_batch' ? (input.actions ?? []).map((x) => [x?.name ?? '', x?.input ?? {}]) : [[tool, input]];
+  const acts = tool === 'browser_batch' ? (Array.isArray(input.actions) ? input.actions : []).map((x) => [x?.name ?? '', x?.input ?? {}]) : [[tool, input]];
   const out = [];
   for (const [name, i] of acts) {
     const tab = i.tabId ?? 'front';
@@ -290,7 +290,7 @@ export function toolEffects(name, input = {}, { cwd, web }) {
     return out;
   }
   const p = input.file_path ?? input.notebook_path;
-  if (/^(Write|Edit|MultiEdit|NotebookEdit)$/.test(name) && p) return [file(path.resolve(cwd ?? '.', p), name === 'Write' ? 'write' : 'edit', { tool: name })];
+  if (/^(Write|Edit|MultiEdit|NotebookEdit)$/.test(name) && typeof p === 'string' && p) return [file(path.resolve(cwd ?? '.', p), name === 'Write' ? 'write' : 'edit', { tool: name })];
   if (/^(CronCreate|RemoteTrigger)$/.test(name)) return [eff('settings', 'cron:' + short(input.cron ?? ''), 'Scheduled something to run later', 'yes', 'Ask Claude to cancel the scheduled task')];
   if (/^(Artifact|PublishPlugin|ShareOnboardingGuide)$/.test(name)) return [eff('online', name, `Published to your Claude account (${name})`, 'partly', 'Delete it on claude.ai')];
   const m = /^mcp__(.+?)__(.+)$/.exec(name);

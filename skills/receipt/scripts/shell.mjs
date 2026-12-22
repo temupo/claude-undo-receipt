@@ -168,7 +168,7 @@ export function parseCommands(command, { ps = false, cwd = process.cwd() } = {})
 
 /** Absolute path, or null when the text holds something we cannot work out. */
 export function resolvePath(p, cwd) {
-  if (!p || /[$*?\0'"<>|]|__BODY\d+__|%\w+%|^[a-z][a-z\d+.-]+:\/\//i.test(p)) return null;
+  if (typeof p !== 'string' || !p || /[$*?\0'"<>|]|__BODY\d+__|%\w+%|^[a-z][a-z\d+.-]+:\/\//i.test(p)) return null;
   if (/^HK(CU|LM|CR|U|CC):/i.test(p) || /^(env|function|variable|cert):/i.test(p)) return null;
   if (p === '~' || /^~[\\/]/.test(p)) p = path.join(os.homedir(), p.slice(1));
   if (WIN) {

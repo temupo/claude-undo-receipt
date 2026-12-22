@@ -135,7 +135,9 @@ export async function collect(opts) {
     if (c.state === 'refused') { refused++; continue; }
     // Edit and Write either work completely or do nothing; a failed command may be half done.
     if (c.state === 'failed' && !/^(Bash|PowerShell)$/.test(c.name) && !c.name.startsWith('mcp__')) continue;
-    const effects = toolEffects(c.name, c.input, { cwd: c.cwd ?? process.cwd(), web });
+    // One command this tool cannot read must not hide everything else.
+    let effects;
+    try { effects = toolEffects(c.name, c.input ?? {}, { cwd: c.cwd ?? process.cwd(), web }); } catch { effects = [{ cat: 'unsure', key: 'unread:' + c.name, what: `Used ${c.name} in a way this tool could not read`, undo: 'unknown', how: 'Ask Claude what that step did' }]; }
     if (!effects.some((e) => e.cat !== 'looked')) { looked++; continue; }
     for (const e of effects) {
       if (e.cat === 'looked') continue;
